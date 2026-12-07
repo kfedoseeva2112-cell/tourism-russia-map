@@ -221,9 +221,18 @@ if research_files:
   e=events[no-1]
   if result.get('verified'):
    e['link']=result.get('direct_url') or e['link']
-   e['link_verified']=True
-   e['place']=result.get('venue') or ''
-   e['desc']=result.get('description') or ''
+  e['link_verified']=True
+  e['place']=result.get('venue') or ''
+  e['desc']=result.get('description') or ''
+
+# Editorial copy fills only missing event descriptions; existing text is never overwritten.
+copy_path=BASE+'/event_descriptions.json'
+if os.path.isfile(copy_path):
+ event_copy=json.load(open(copy_path,encoding='utf-8'))
+ if not isinstance(event_copy,dict): raise ValueError('event_descriptions.json must be an object keyed by event ID')
+ for e in events:
+  text=event_copy.get(e['id'])
+  if not (e.get('desc') or '').strip() and isinstance(text,str) and text.strip(): e['desc']=text.strip()
 
 # Use supplied event-region cards as left-column illustrations. Their image text
 # is not parsed as event data; event names and periods still come only from Excel.
@@ -261,11 +270,6 @@ src=src.replace('${routeNeedsSheet(x)?routeSheet(x,false):im?', '${routeNeedsShe
 assert 'route-card-stack' in src and 'route-original-detail' in src
 assert '${routeSheet(x,true)}' not in src
 
-detail_old="""function detail(id){const a=AT(id);if(!a)return;if(LOADED[a.r]!==true){if(LOADED[a.r]==='err'){delete PR[a.r];delete LOADED[a.r]}need(a.r).then(()=>detail(id));return}const on=S.sel.includes(id);
- $('dgc').innerHTML=`<img src="${IMG[id]}" alt="${esc(a.t)}"><div class="row2"><button class="p" onclick="tg('${id}');detail('${id}')">${on?'✓ Выбрано':'+ Выбрать место'}</button><button onclick="$('dlg').close()">Закрыть</button></div>`;if(!$('dlg').open)$('dlg').showModal()}"""
-detail_new="""function detail(id){const a=AT(id);if(!a)return;if(LOADED[a.r]!==true){if(LOADED[a.r]==='err'){delete PR[a.r];delete LOADED[a.r]}need(a.r).then(()=>detail(id));return}const on=S.sel.includes(id),periods=a.ep.map(e=>EPN[e]).filter(Boolean);
- $('dgc').innerHTML=`<article class="place-detail"><img src="${IMG[id]}" alt="${esc(a.t)}"><div class="place-detail-copy"><h2>${esc(a.t)}</h2><div class="tg">${a.cat?`<span class="tp">${esc(a.cat)}</span>`:''}${periods.map(e=>`<span class="tq">${esc(e)}</span>`).join('')}</div><p>${esc(a.d||'Подробное описание пока не добавлено.')}</p></div></article><div class="row2"><button class="p" onclick="tg('${id}');detail('${id}')">${on?'✓ Выбрано':'+ Выбрать место'}</button><button onclick="$('dlg').close()">Закрыть</button></div>`;const dlg=$('dlg');dlg.classList.add('detail-dialog');if(!dlg.open){dlg.addEventListener('close',()=>dlg.classList.remove('detail-dialog'),{once:true});dlg.showModal()}}"""
-assert detail_old in src;src=src.replace(detail_old,detail_new,1)
 
 # Events page: only rows in workbook; direct URL, period, and any verified place/description appear on the right.
 start=src.index('function vListOld(){');end=src.index('\nfunction vList(){',start)
@@ -287,8 +291,6 @@ header{border-bottom-width:4px}.frame{border-width:8px;box-shadow:inset 0 0 0 6p
 .al>.rimg{display:block;width:min(100%,260px);height:300px;max-height:42vh;flex:none;object-fit:contain;align-self:start;border:1px solid #d3dbd7;border-radius:12px;cursor:pointer;background:#fff}
 .route-card-stack{display:grid;gap:9px}.route-original,.route-original-detail{display:block;width:100%;height:auto;max-height:480px;object-fit:contain;border:1px solid #d3dbd7;border-radius:12px;cursor:zoom-in;background:#fff}.route-original{max-height:300px}
 @media(max-width:760px){.event-layout{grid-template-columns:1fr}.event-photo-wrap{position:static;max-width:520px;margin:0 auto}.event-photo{max-height:520px;object-fit:contain}.event-item{padding:13px}}
-dialog.detail-dialog{width:calc(100% - 24px);max-width:900px}.place-detail{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:20px;align-items:start}.place-detail>img{display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:14px;background:#f3f6f4}.place-detail-copy h2{margin:0 0 12px;color:var(--deep);font-size:24px;line-height:1.25}.place-detail-copy .tg{margin:0 0 14px}.place-detail-copy p{margin:0;font-size:16px;line-height:1.6;color:#35433c}
-@media(max-width:700px){.place-detail{grid-template-columns:1fr;gap:14px}.place-detail>img{max-height:38vh}.place-detail-copy h2{font-size:21px}}
 '''
 src=src.replace('</style>',css+'\n</style>',1)
 open(OUTDIR+'/index.html','w',encoding='utf-8').write(src)
