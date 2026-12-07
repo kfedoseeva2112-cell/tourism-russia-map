@@ -96,23 +96,15 @@ with zipfile.ZipFile(ATTZIP) as z:
   rid=FOLDER_ID.get(parts[-2].strip())
   if not rid: raise ValueError('Unknown attraction image region folder: '+inf.filename)
   grouped[rid].append((inf,parts[-1]))
- extras=[]
  for rid,files in grouped.items():
   places=att_index[rid]
-  # These two files are visibly misfiled as Valaam (Karelia) duplicates in Tatarstan/Stavropol folders.
-  # Keep the supplied files in the package, but never attach them to unrelated catalog entries.
-  usable=[]
-  for inf,fn in files:
-   if norm('Валаамский мужской монастырь') in norm(fn) and rid!='karelia':
-    rel='assets/extras/'+rid+'-misfiled-valaam.webp'
-    os.makedirs(OUTDIR+'/assets/extras',exist_ok=True)
-    convert_webp(z.read(inf),OUTDIR+'/'+rel,90)
-    extras.append({'region':rid,'file':rel,'name':fn})
-   else: usable.append((inf,fn))
-  files=usable
   if len(files)>len(places): raise ValueError(f'{rid}: more image cards than catalog entries ({len(files)} vs {len(places)})')
   def label_for(fn):
    low=fn.lower()
+   # These two archive filenames say "Valaam", but their card contents
+   # identify the correct objects in the Tatarstan and Stavropol folders.
+   if rid=='tatarstan' and norm('Валаамский мужской монастырь') in norm(fn): return 'Болгарский музей-заповедник'
+   if rid=='stavropol' and norm('Валаамский мужской монастырь') in norm(fn): return 'Краеведческий музей имени Прозрителева и Праве'
    if rid=='kaliningrad' and low=='куршская коса-1.png': return 'Национальный парк Виштынецкий'
    if rid=='kaliningrad' and low=='музей мирового океана-1.png': return 'Остров Канта'
    return fn
