@@ -258,8 +258,8 @@ new="function need(r){if(PR[r])return PR[r];return PR[r]=Promise.resolve().then(
 assert old in src;src=src.replace(old,new,1)
 src=src.replace('routeNeedsSheet(x)?routeSheet(x,true):im?', 'routeNeedsSheet(x)?`<div class="route-card-stack">${routeSheet(x,true)}${im?`<img class="route-original" src="${im}" alt="${esc(x.title)}" onclick="big(\'r${x.id}\')">`:""}</div>`:im?',1)
 src=src.replace('${routeSheet(x,true)}','',1)
-src=src.replace('${routeNeedsSheet(x)?routeSheet(x,false):im?', '${routeNeedsSheet(x)?`${routeSheet(x,false)}${im?`<img class="route-original-detail" src="${im}" alt="${esc(x.title)}" onclick="big(\'r${x.id}\')">`:""}`:im?',1)
-assert 'route-card-stack' in src and 'route-original-detail' in src
+src=src.replace('${routeNeedsSheet(x)?routeSheet(x,false):im?', '${im?',1)
+assert 'route-card-stack' in src and 'route-original-detail' not in src
 assert '${routeSheet(x,true)}' not in src
 
 
