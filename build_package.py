@@ -170,7 +170,7 @@ for row in ws.iter_rows(min_row=2,values_only=True):
  if row[0] is None: continue
  region=str(row[1] or '').strip(); rid=REGION_NAME_TO_ID[region]
  events.append({'id':'event-'+str(int(row[0])),'region':rid,'title':str(row[2] or '').strip(),
-                'date':str(row[3] or '').strip(),'place':'','desc':'','category':'','link':str(row[4] or '').strip()})
+                'date':str(row[3] or '').strip(),'place':'','desc':'','category':'','link':str(row[4] or '').strip(),'link_verified':False})
 assert len(events)==80
 
 # Optional verified research enrichments keyed by spreadsheet row number; never replace spreadsheet event names/dates.
@@ -186,6 +186,7 @@ if research_files:
   e=events[no-1]
   if result.get('verified'):
    e['link']=result.get('direct_url') or e['link']
+   e['link_verified']=True
    e['place']=result.get('venue') or ''
    e['desc']=result.get('description') or ''
 
@@ -227,10 +228,10 @@ assert 'route-card-stack' in src and 'route-original-detail' in src
 start=src.index('function vListOld(){');end=src.index('\nfunction vList(){',start)
 new_func=r'''function vListOld(){const r=R(S.region);if(S.sec==='events')return eventPage(r);return crumbs()+`<div class="frame"><h2>${SEC[S.sec][0]}: ${esc(r.name)}</h2><p class="mut">В этом разделе пока нет карточек.</p></div>`}
 function eventPage(r){const ev=DATA.events.filter(e=>e.region===r.id),asset=EVENT_REGION_IMAGES[r.id];
- const list=ev.length?ev.map(e=>`<article class="event-item"><h3>${esc(e.title)}</h3>${e.date?`<div class="event-meta"><b>Период:</b> ${esc(e.date)}</div>`:''}${e.place?`<div class="event-meta"><b>Место:</b> ${esc(e.place)}</div>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}${e.link&&/^https?:\/\//i.test(e.link)?`<a class="event-link" href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">Подробнее о мероприятии ↗</a>`:''}</article>`).join(''):'<div class="empty">Для этого региона мероприятий нет.</div>';
+ const list=ev.length?ev.map(e=>`<article class="event-item"><h3>${esc(e.title)}</h3>${e.date?`<div class="event-meta"><b>Период:</b> ${esc(e.date)}</div>`:''}${e.place?`<div class="event-meta"><b>Место:</b> ${esc(e.place)}</div>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}${e.link&&/^https?:\/\//i.test(e.link)?`<a class="${e.link_verified?'event-link':'event-link-pending'}" href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">${e.link_verified?'Страница мероприятия ↗':'Ссылка из Excel — событие не подтверждено ↗'}</a>`:''}</article>`).join(''):'<div class="empty">Для этого региона мероприятий нет.</div>';
  return crumbs()+`<section class="frame event-frame"><div class="rh">${coat(r)}<h2>Мероприятия: ${esc(r.name)}</h2></div><p class="mut">Перечень сформирован по Excel 3.7.3. Уточняйте сроки проведения на странице организатора.</p><div class="event-layout"><div class="event-photo-wrap">${asset?`<img class="event-photo" src="${asset}" alt="Иллюстрация региона ${esc(r.name)}">`:''}</div><div class="event-list">${list}</div></div><div class="row2"><button onclick="go('map',S.region)">← В регион</button></div></section>`}'''
 src=src[:start]+new_func+src[end:]
-# Region illustrations are the first place card in each region; embedded as local relative assets in the package.
+# Region illustrations come from the supplied event cards and are embedded locally.
 photo_js='const EVENT_REGION_IMAGES='+json.dumps(poster_by_region,ensure_ascii=False,separators=(',',':'))+';\n'
 anchor='const SEC={attractions:'
 assert anchor in src;src=src.replace(anchor,photo_js+anchor,1)
@@ -241,7 +242,7 @@ header{border-bottom-width:4px}.frame{border-width:8px;box-shadow:inset 0 0 0 6p
 .route-card-stack{display:grid;gap:9px}.route-original,.route-original-detail{display:block;width:100%;height:auto;max-height:480px;object-fit:contain;border:1px solid #d3dbd7;border-radius:12px;cursor:zoom-in;background:#fff}.route-original{max-height:300px}
 @media(max-width:760px){.event-layout{grid-template-columns:1fr}.event-photo-wrap{position:static;max-width:520px;margin:0 auto}.event-photo{max-height:520px;object-fit:contain}.event-item{padding:13px}}
 '''
-src=src.replace('</style>',css+'\n</style>',1)
+src=src.replace('</style>',css+'\n.event-link-pending{display:inline-block;margin-top:7px;color:#7a6250;font-weight:600;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}\n</style>',1)
 open(OUTDIR+'/index.html','w',encoding='utf-8').write(src)
 print('Output:',OUTDIR+'/index.html')
 print('Place cards:',len(att_paths),'routes:',len(route_paths),'events:',len(events),'regions:',len(poster_by_region))
