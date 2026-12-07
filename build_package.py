@@ -256,8 +256,10 @@ old="function need(r){if(PR[r])return PR[r];return PR[r]=(BLOB[r]?fetch(BLOB[r])
 new="function need(r){if(PR[r])return PR[r];return PR[r]=Promise.resolve().then(()=>{if(BLOB[r])Object.assign(IMG,BLOB[r]);for(const a of DATA.att)if(a.r===r&&!IMG[a.id]&&TH[a.id])IMG[a.id]=TH[a.id];LOADED[r]=true}).catch(()=>{LOADED[r]='err'})}"
 assert old in src;src=src.replace(old,new,1)
 src=src.replace('routeNeedsSheet(x)?routeSheet(x,true):im?', 'routeNeedsSheet(x)?`<div class="route-card-stack">${routeSheet(x,true)}${im?`<img class="route-original" src="${im}" alt="${esc(x.title)}" onclick="big(\'r${x.id}\')">`:""}</div>`:im?',1)
+src=src.replace('${routeSheet(x,true)}','',1)
 src=src.replace('${routeNeedsSheet(x)?routeSheet(x,false):im?', '${routeNeedsSheet(x)?`${routeSheet(x,false)}${im?`<img class="route-original-detail" src="${im}" alt="${esc(x.title)}" onclick="big(\'r${x.id}\')">`:""}`:im?',1)
 assert 'route-card-stack' in src and 'route-original-detail' in src
+assert '${routeSheet(x,true)}' not in src
 
 # Events page: only rows in workbook; direct URL, period, and any verified place/description appear on the right.
 start=src.index('function vListOld(){');end=src.index('\nfunction vList(){',start)
