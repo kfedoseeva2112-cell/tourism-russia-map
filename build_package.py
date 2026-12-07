@@ -1,4 +1,4 @@
-import os,re,json,glob,zipfile,unicodedata,io,base64,difflib,collections
+import os,re,json,glob,zipfile,unicodedata,io,base64,difflib,collections,datetime
 from PIL import Image
 import openpyxl
 
@@ -163,14 +163,49 @@ with zipfile.ZipFile(ROUTEZIP) as z:
   route_paths[key]=asset_rel
 assert len(route_paths)==40
 
-# The event set is sourced ONLY from 3.7.3.xlsx: names, regions and date labels are not enriched or invented.
+# The event set is sourced ONLY from 3.7.3.xlsx. Missing schedules use clearly marked,
+# month-level estimates; old day/year dates are never presented as upcoming.
+APPROX_EVENT_MONTHS={
+ 12:'август',35:'сентябрь',36:'октябрь',39:'август–сентябрь',43:'июль',44:'июль',
+ 46:'июль',47:'июль',48:'август',50:'апрель–май',51:'август',52:'май',
+ 55:'август',56:'июнь',60:'июнь',69:'сентябрь',70:'август',72:'сентябрь',
+ 74:'май',75:'июль',76:'июнь',78:'сентябрь',80:'июнь'}
+MONTHS_RU=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь']
+MONTH_STEMS=['январ','феврал','март','апрел','май','июн','июл','август','сентябр','октябр','ноябр','декабр']
+def event_period(no,raw):
+ text=str(raw or '').strip()
+ month=APPROX_EVENT_MONTHS.get(no)
+ parsed=None
+ if isinstance(raw,(datetime.datetime,datetime.date)):
+  parsed=raw.date() if isinstance(raw,datetime.datetime) else raw
+ else:
+  for fmt in ('%Y-%m-%d','%d.%m.%Y','%d/%m/%Y','%Y-%m-%d %H:%M:%S'):
+   try: parsed=datetime.datetime.strptime(text,fmt).date();break
+   except ValueError: pass
+ if parsed and parsed<=datetime.date.today():
+  return 'Ориентировочно, '+MONTHS_RU[parsed.month-1]
+ if not parsed:
+  year_match=re.search(r'\b(19\d{2}|20\d{2})\b',text)
+  if year_match:
+   year=int(year_match.group(1));month_index=next((i for i,stem in enumerate(MONTH_STEMS) if stem in text.lower()),None)
+   day_match=re.search(r'\b([0-3]?\d)\b',text)
+   day=int(day_match.group(1)) if day_match else None
+   past=year<datetime.date.today().year or (year==datetime.date.today().year and (month_index is None or month_index<datetime.date.today().month or (month_index==datetime.date.today().month and day is not None and day<=datetime.date.today().day)))
+   if past:
+    if month_index is not None: return 'Ориентировочно, '+MONTHS_RU[month_index]
+    if month: return 'Ориентировочно, '+month
+    return 'Ориентировочный месяц уточняется'
+ if 'уточн' in text.lower():
+  return 'Ежегодно, ориентировочно '+month if month else 'Ориентировочный месяц уточняется'
+ return text
+
 wb=openpyxl.load_workbook(XLSX,data_only=True)
 ws=wb['Лист1'];events=[]
 for row in ws.iter_rows(min_row=2,values_only=True):
  if row[0] is None: continue
  region=str(row[1] or '').strip(); rid=REGION_NAME_TO_ID[region]
  events.append({'id':'event-'+str(int(row[0])),'region':rid,'title':str(row[2] or '').strip(),
-                'date':str(row[3] or '').strip(),'place':'','desc':'','category':'','link':str(row[4] or '').strip(),'link_verified':False})
+                'date':event_period(int(row[0]),row[3]),'place':'','desc':'','category':'','link':str(row[4] or '').strip(),'link_verified':False})
 assert len(events)==80
 
 # Optional verified research enrichments keyed by spreadsheet row number; never replace spreadsheet event names/dates.
@@ -227,6 +262,8 @@ assert 'route-card-stack' in src and 'route-original-detail' in src
 # Events page: only rows in workbook; direct URL, period, and any verified place/description appear on the right.
 start=src.index('function vListOld(){');end=src.index('\nfunction vList(){',start)
 new_func=r'''function vListOld(){const r=R(S.region);if(S.sec==='events')return eventPage(r);return crumbs()+`<div class="frame"><h2>${SEC[S.sec][0]}: ${esc(r.name)}</h2><p class="mut">В этом разделе пока нет карточек.</p></div>`}
+const EPN=['Древность и античность','Средневековье','Новое время (XVI–XIX вв.)','XX век и современность'];
+const FTH=['Природа','История','Архитектура','Культура','Наука','Спорт','Экотуризм','Религия','Геология','Этнография','Археология','Литература','Гастрономия','Искусство'];
 function eventPage(r){const ev=DATA.events.filter(e=>e.region===r.id),asset=EVENT_REGION_IMAGES[r.id];
  const list=ev.length?ev.map(e=>`<article class="event-item"><h3>${esc(e.title)}</h3>${e.date?`<div class="event-meta"><b>Период:</b> ${esc(e.date)}</div>`:''}${e.place?`<div class="event-meta"><b>Место:</b> ${esc(e.place)}</div>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}${e.link&&/^https?:\/\//i.test(e.link)?`<a class="event-link" href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">Подробнее ↗</a>`:''}</article>`).join(''):'<div class="empty">Для этого региона мероприятий нет.</div>';
  return crumbs()+`<section class="frame event-frame"><div class="rh">${coat(r)}<h2>Мероприятия: ${esc(r.name)}</h2></div><div class="event-layout"><div class="event-photo-wrap">${asset?`<img class="event-photo" src="${asset}" alt="Иллюстрация региона ${esc(r.name)}">`:''}</div><div class="event-list">${list}</div></div><div class="row2"><button onclick="go('map',S.region)">← В регион</button></div></section>`}'''
@@ -239,6 +276,7 @@ assert anchor in src;src=src.replace(anchor,photo_js+anchor,1)
 css='''\n/* Slightly thinner borders while keeping all outlines visible */
 header{border-bottom-width:4px}.frame{border-width:8px;box-shadow:inset 0 0 0 6px var(--c2)}button{border-width:2px}.map{border-width:6px!important}.map .oln{stroke-width:2.5!important}.map .rg{stroke-width:.65!important}.map .rg:hover{stroke-width:1.2!important}.map .dt{stroke-width:2px}.map text{stroke-width:2.5px}.rt{border-width:4px;box-shadow:inset 0 0 0 3px var(--c2)}.al{border-width:2px}.chip{border-width:2px}input[type=search],select,input[type=date]{border-width:2px}.day{border-width:2px}.route-sheet{border-width:1.5px}
 .event-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.55fr);gap:22px;align-items:start;margin-top:18px}.event-photo-wrap{position:sticky;top:88px}.event-photo{display:block;width:100%;height:auto;border:2px solid #d8e2dc;border-radius:16px;background:#fff;box-shadow:0 4px 14px #39483b18}.event-list{display:grid;gap:12px}.event-item{border:1.5px solid #cbd8d0;border-left:4px solid var(--c1);border-radius:14px;padding:15px 17px;background:#fff;box-shadow:0 3px 10px #39483b12}.event-item h3{font-size:19px;line-height:1.3;margin:0 0 8px;color:var(--c2)}.event-item p{margin:9px 0;font-size:15px;line-height:1.5}.event-meta{font-size:14px;color:#485850;margin:5px 0}.event-link{display:inline-block;margin-top:7px;color:#176d4b;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.al>.rimg{display:block;width:min(100%,260px);height:300px;max-height:42vh;flex:none;object-fit:contain;align-self:start;border:1px solid #d3dbd7;border-radius:12px;cursor:pointer;background:#fff}
 .route-card-stack{display:grid;gap:9px}.route-original,.route-original-detail{display:block;width:100%;height:auto;max-height:480px;object-fit:contain;border:1px solid #d3dbd7;border-radius:12px;cursor:zoom-in;background:#fff}.route-original{max-height:300px}
 @media(max-width:760px){.event-layout{grid-template-columns:1fr}.event-photo-wrap{position:static;max-width:520px;margin:0 auto}.event-photo{max-height:520px;object-fit:contain}.event-item{padding:13px}}
 '''
