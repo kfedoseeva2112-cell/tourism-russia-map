@@ -90,6 +90,65 @@ main{max-width:1440px}.cr{color:#4c5b52;text-shadow:none}
 .route-sheet{border:2px solid #d8c315;border-radius:18px;background:linear-gradient(145deg,#fffdf0,#f7f4d7);padding:14px;box-shadow:0 4px 14px #39483b18;color:#27312b}.route-sheet strong{display:block;text-align:center;font-size:16px;margin-bottom:10px;color:#22617c}.route-sheet ol{margin:0;padding-left:24px;display:grid;gap:6px}.route-sheet li{padding:1px 0;font-weight:650}.route-sheet.compact{width:116px;height:178px;box-sizing:border-box;overflow:hidden;padding:7px 6px;border-radius:12px;cursor:pointer}.route-sheet.compact strong{font-size:10px;line-height:1.15;margin-bottom:6px}.route-sheet.compact ol{padding-left:18px;gap:4px}.route-sheet.compact li{font-size:9px;line-height:1.12;padding:0}.route-sheet.compact.corrected{width:100%;height:auto;min-height:178px;overflow:visible;padding:12px}.route-sheet.compact.corrected strong{font-size:15px;margin-bottom:8px}.route-sheet.compact.corrected ol{padding-left:24px;gap:5px}.route-sheet.compact.corrected li{font-size:12px;line-height:1.2}.al:has(.route-sheet.compact.corrected){display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);align-items:start}.route-sheet:not(.compact){width:100%;height:auto;min-height:360px;overflow:visible;cursor:default}.route-sheet.corrected:not(.compact){min-height:360px}.route-sheet:not(.compact) li{font-size:14px;line-height:1.35}.
 .alist{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}@media(max-width:520px){.al:has(.route-sheet.compact.corrected){grid-template-columns:1fr}.route-sheet.compact.corrected{width:100%;height:auto}.route-sheet.compact.corrected li{font-size:11px}.rc .route-sheet:not(.compact){min-height:0}}
 dialog,input,select,button,textarea{font-family:var(--font-ui)}
+/* ================= MOBILE LAYOUT GUARDS (appended) ================= */
+html{max-width:100%;overflow-x:hidden}
+body{max-width:100%;overflow-x:hidden}
+img,video,svg{max-width:100%}
+.frame,.al,.ab,.rh,.event-item,.day,.pt,.li{min-width:0}
+h1,h2,h3,.ab h3,.event-item h3,p,.cr,.ab p{overflow-wrap:break-word;word-break:break-word}
+.rh h2{min-width:0}
+.map svg{max-width:100%}
+
+@media (max-width:640px){
+  main{padding:10px 8px}
+  header{padding:8px 10px;gap:6px}
+  h1{font-size:17px;line-height:1.15;min-width:0}
+  #hb{gap:6px}
+  header button{font-size:13px;padding:6px 10px;line-height:1.2}
+  .frame{border-width:6px;border-radius:20px;padding:14px 10px;box-shadow:inset 0 0 0 4px var(--c2)}
+  h2{font-size:20px;line-height:1.2}
+  .rh{gap:8px;align-items:flex-start}
+  .rh h2{font-size:19px}
+  .coat{width:34px;height:34px}
+  .mw,.alist,.rc,.grid,.tiles,.tl{grid-template-columns:minmax(0,1fr)}
+  .mw>*,.map{min-width:0}
+  .al{flex-direction:column;align-items:stretch;gap:10px;padding:8px}
+  .al:has(.route-sheet.compact.corrected){grid-template-columns:minmax(0,1fr)}
+  .al .th{width:100%;height:auto;aspect-ratio:16/10}
+  .al>.rimg{width:100%;max-width:100%;height:auto;max-height:none;margin:0 auto}
+  .route-sheet.compact.corrected{width:100%}
+  .ab h3{font-size:17px}
+  .ab p{font-size:14px}
+  .flt{gap:10px}
+  .fl select{min-width:0;width:100%}
+  select,input[type=date],input[type=search]{max-width:100%}
+  .event-layout{grid-template-columns:minmax(0,1fr)}
+  .event-photo-wrap{position:static;max-width:100%;margin:0}
+  .event-photo{max-height:70vh;object-fit:contain}
+  .event-item{padding:12px}
+  .event-item h3{font-size:17px}
+  .day h3{font-size:18px}
+  .pt b.n{width:26px;height:26px;flex:none}
+  .pt>div{min-width:0}
+  dialog{border-width:6px;border-radius:18px;width:calc(100% - 16px);max-height:90vh}
+  .dg{padding:14px}
+  .row2 button,.ab .row2 button{font-size:14px}
+  #fab{font-size:14px;padding:7px 12px}
+  .chips{gap:6px}
+  .chip{font-size:13px;padding:5px 11px}
+  .route-sheet:not(.compact){min-height:0;padding:12px}
+}
+
+@media (max-width:400px){
+  h1{font-size:15px}
+  header button{font-size:12px;padding:5px 8px}
+  h2{font-size:18px}
+  .rh h2{font-size:17px}
+  .coat{width:28px;height:28px}
+  .frame{padding:12px 8px;border-radius:16px}
+  .tl{grid-template-columns:minmax(0,1fr)}
+  .al .th{aspect-ratio:4/3}
+}
 </style></head><body>
 <header><h1 onclick="go('map',null)">🗺️ Туристская карта России</h1><div id="hb" style="display:flex;gap:8px;flex-wrap:wrap"></div></header>
 <main id="app"></main>

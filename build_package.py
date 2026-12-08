@@ -283,6 +283,65 @@ header{border-bottom-width:4px}.frame{border-width:8px;box-shadow:inset 0 0 0 6p
 .al>.rimg{display:block;width:min(100%,260px);height:300px;max-height:42vh;flex:none;object-fit:contain;align-self:start;border:1px solid #d3dbd7;border-radius:12px;cursor:pointer;background:#fff}
 .route-card-stack{display:grid;gap:9px}.route-original,.route-original-detail{display:block;width:100%;height:auto;max-height:480px;object-fit:contain;border:1px solid #d3dbd7;border-radius:12px;cursor:zoom-in;background:#fff}.route-original{max-height:300px}
 @media(max-width:760px){.event-layout{grid-template-columns:1fr}.event-photo-wrap{position:static;max-width:520px;margin:0 auto}.event-photo{max-height:520px;object-fit:contain}.event-item{padding:13px}}
+/* ================= MOBILE LAYOUT GUARDS (appended) ================= */
+html{max-width:100%;overflow-x:hidden}
+body{max-width:100%;overflow-x:hidden}
+img,video,svg{max-width:100%}
+.frame,.al,.ab,.rh,.event-item,.day,.pt,.li{min-width:0}
+h1,h2,h3,.ab h3,.event-item h3,p,.cr,.ab p{overflow-wrap:break-word;word-break:break-word}
+.rh h2{min-width:0}
+.map svg{max-width:100%}
+
+@media (max-width:640px){
+  main{padding:10px 8px}
+  header{padding:8px 10px;gap:6px}
+  h1{font-size:17px;line-height:1.15;min-width:0}
+  #hb{gap:6px}
+  header button{font-size:13px;padding:6px 10px;line-height:1.2}
+  .frame{border-width:6px;border-radius:20px;padding:14px 10px;box-shadow:inset 0 0 0 4px var(--c2)}
+  h2{font-size:20px;line-height:1.2}
+  .rh{gap:8px;align-items:flex-start}
+  .rh h2{font-size:19px}
+  .coat{width:34px;height:34px}
+  .mw,.alist,.rc,.grid,.tiles,.tl{grid-template-columns:minmax(0,1fr)}
+  .mw>*,.map{min-width:0}
+  .al{flex-direction:column;align-items:stretch;gap:10px;padding:8px}
+  .al:has(.route-sheet.compact.corrected){grid-template-columns:minmax(0,1fr)}
+  .al .th{width:100%;height:auto;aspect-ratio:16/10}
+  .al>.rimg{width:100%;max-width:100%;height:auto;max-height:none;margin:0 auto}
+  .route-sheet.compact.corrected{width:100%}
+  .ab h3{font-size:17px}
+  .ab p{font-size:14px}
+  .flt{gap:10px}
+  .fl select{min-width:0;width:100%}
+  select,input[type=date],input[type=search]{max-width:100%}
+  .event-layout{grid-template-columns:minmax(0,1fr)}
+  .event-photo-wrap{position:static;max-width:100%;margin:0}
+  .event-photo{max-height:70vh;object-fit:contain}
+  .event-item{padding:12px}
+  .event-item h3{font-size:17px}
+  .day h3{font-size:18px}
+  .pt b.n{width:26px;height:26px;flex:none}
+  .pt>div{min-width:0}
+  dialog{border-width:6px;border-radius:18px;width:calc(100% - 16px);max-height:90vh}
+  .dg{padding:14px}
+  .row2 button,.ab .row2 button{font-size:14px}
+  #fab{font-size:14px;padding:7px 12px}
+  .chips{gap:6px}
+  .chip{font-size:13px;padding:5px 11px}
+  .route-sheet:not(.compact){min-height:0;padding:12px}
+}
+
+@media (max-width:400px){
+  h1{font-size:15px}
+  header button{font-size:12px;padding:5px 8px}
+  h2{font-size:18px}
+  .rh h2{font-size:17px}
+  .coat{width:28px;height:28px}
+  .frame{padding:12px 8px;border-radius:16px}
+  .tl{grid-template-columns:minmax(0,1fr)}
+  .al .th{aspect-ratio:4/3}
+}
 '''
 src=src.replace('</style>',css+'\n</style>',1)
 open(OUTDIR+'/index.html','w',encoding='utf-8').write(src)
