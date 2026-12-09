@@ -287,7 +287,6 @@ function vRoute(){const x=DATA.routes.find(r=>r.id===S.route);rd(x.r);const im=I
  return crumbs()+`<div class="frame">${hd(R(x.r),x.title)}<div class="mut">${x.f==='short'?'Короткий':'Длинный'} маршрут${x.dur?' · '+esc(x.dur):''} · ${x.pts.length||x.n||0} локаций</div>${x.sub?`<p>${esc(x.sub)}</p>`:''}
  <div class="rc"><div>${routeNeedsSheet(x)?`${routeSheet(x,false)}${im?`<img class="route-original-detail" src="${im}" alt="${esc(x.title)}" onclick="big('r${x.id}')">`:""}`:im?`<img src="${im}" alt="${esc(x.title)}" onclick="big('r${x.id}')">`:`<div class="empty">${LOADED[x.r]==='err'?'Не удалось загрузить карточку маршрута':'Загружаю карточку маршрута…'}</div>`}</div><div>
  ${x.pts.length?x.pts.map((p,i)=>`<div class="pt"><b class="n">${i+1}</b><div><b>${esc(p.t)}</b>${p.c?` <span class="mut">(${esc(p.c)})</span>`:''}<div class="mut">${esc(p.d||'')}</div>${p.a?`<button class="s" onclick="detail('${p.a}')">Карточка места</button>`:''}</div></div>`).join(''):'<p class="mut">Список локаций появится позже.</p>'}
- <p class="mut">Маршрут на карте с протяжённостью и временем в пути появится, когда будут добавлены координаты точек.</p>
  ${x.pts.some(p=>p.a)?`<div class="row2"><button class="p" onclick="addR('${x.id}')">Добавить места в выбранные</button></div>`:''}</div></div>
  <div class="row2"><button onclick="go('list','${x.r}','routes')">← К маршрутам региона</button><button onclick="go('map',S.region)">В регион</button></div></div>`}
 function big(k){const rt=DATA.routes.find(r=>'r'+r.id===k);if(!IMG[k])return;$('dgc').innerHTML=`<img src="${IMG[k]}"><div class="row2"><button onclick="$('dlg').close()">Закрыть</button></div>`;$('dlg').showModal()}
@@ -324,7 +323,7 @@ ${sel.length?'Обязательно включи выбранные турис�
 Не выдумывай режим работы, цены и расстояния. Ответ — ТОЛЬКО JSON без пояснений и без markdown:
 {"title":"","summary":"1–2 предложения","days":[{"title":"День 1: тема","stops":[{"id":"id из списка","name":"название","why":"одно предложение, почему это подходит"}]}],"tips":["короткий совет"]}`;
   const r=await sm.json(p,{modelTier:'default',cache:false});if(!r||!Array.isArray(r.days))throw{code:'bad'};A.res=r;
- }catch(e){A.res=local(list);A.note=(e&&e.code==='not_granted')?'Доступ к ИИ-агенту не разрешён — показана подборка по ключевым словам.':'ИИ-агент сейчас недоступен — показана подборка по ключевым словам без анализа интересов.'}
+ }catch(e){A.res=local(list);if(e&&e.code==='not_granted')A.note='Доступ к ИИ-агенту не разрешён — показана подборка по ключевым словам.'}
  A.busy=false;draw()}
 function resHTML(){const r=A.res;return `<h2 style="margin-top:20px">${esc(r.title||'Ваш маршрут')}</h2><p>${esc(r.summary||'')}</p>${r.days.map(d=>`<div class="day"><h3>${esc(d.title)}</h3>${(d.stops||[]).map((s,i)=>{const a=s.id&&AT(s.id);return `<div class="pt"><b class="n">${i+1}</b><div><b>${esc(a?a.t:s.name)}</b><div class="mut">${esc(s.why||'')}</div>${a?`<button class="s" onclick="detail('${a.id}')">Карточка</button> <button class="s ${S.sel.includes(a.id)?'p':''}" onclick="tg('${a.id}')">${S.sel.includes(a.id)?'✓ Выбрано':'+ Выбрать'}</button>`:''}</div></div>`}).join('')}</div>`).join('')}
  ${(r.tips||[]).length?`<p class="mut">${r.tips.map(esc).join(' · ')}</p>`:''}<p class="mut">Маршрут составлен по названиям мест каталога. Режим работы и стоимость смотрите в карточках мест.</p>
