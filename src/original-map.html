@@ -81,7 +81,7 @@ body{margin:0;background-color:#f2f1ec;background-image:url("data:image/svg+xml,
 h1,h2,h3,.fnt,label.f{font-family:var(--font-ui);font-weight:700}
 .map text{font-family:var(--font-ui)}.map .ms{font-family:var(--font-ui)}
 main{max-width:1440px}.cr{color:#4c5b52;text-shadow:none}
-.mw{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(280px,.82fr);gap:18px;align-items:start}@media(max-width:1100px){.mw{grid-template-columns:1fr}}
+.mw{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(280px,.82fr);gap:18px;align-items:start}@media(min-width:641px) and (pointer:coarse){.mw{grid-template-columns:1fr}}
 .map{background:linear-gradient(145deg,#dce9df 0%,#cbded7 55%,#dfe8d9 100%);border:8px solid #32915f;box-shadow:0 0 0 4px #fff,0 0 0 8px #b8d8c1,0 5px 18px #39483b35;border-radius:28px}
 .map .oln{stroke:#397d56;stroke-width:3.4}.map .ot,.map .rg{fill:#fff;stroke:#d3dbd7;stroke-width:.7}
 .rh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.rh h2{margin:0;font-size:26px;line-height:1.15}
@@ -221,8 +221,8 @@ function fallback(){const P=(lo,la)=>[(lo-17)*5.2,(78-la)*10.4];
  const d=DATA.regions.map(r=>{const[x,y]=P(r.lon,r.lat);return `<circle class="dt" data-r="${r.id}" cx="${x}" cy="${y}" r="8" fill="${r.fill}"><title>${esc(r.name)}</title></circle>`}).join('');
  return `<svg id="msvg" viewBox="0 0 900 400"><path class="land" d="${LAND}"/>${d}</svg><div class="ms" style="font-size:14px">Подробная карта не загрузилась — показана схема. Регион можно выбрать в списке справа.</div>`}
 function wire(){$('mb').onclick=e=>{const t=e.target.closest('.dt');if(t)pick(t.dataset.r)}}
-function vbSet(v){G.vb=v;const s=$('msvg');if(!s||G.st!=='ready')return;s.setAttribute('viewBox',v.join(' '));const k=v[2]/(s.clientWidth||800),mobile=window.matchMedia('(max-width:640px)').matches;
- s.querySelectorAll('.dt').forEach(c=>c.setAttribute('r',(c.classList.contains('sel')?(mobile?10:12):(mobile?6:8))*k))}
+function vbSet(v){G.vb=v;const s=$('msvg');if(!s||G.st!=='ready')return;s.setAttribute('viewBox',v.join(' '));const k=v[2]/(s.clientWidth||800),phone=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||window.matchMedia('(max-width:640px) and (pointer:coarse)').matches;
+ s.querySelectorAll('.dt').forEach(c=>c.setAttribute('r',(c.classList.contains('sel')?(phone?6:12):(phone?4:8))*k))}
 function zoomTo(t){const s=$('msvg');if(!s||G.st!=='ready')return;const a=(G.vb||G.full).slice(),T=Date.now();
  (function st(){const k=Math.min(1,(Date.now()-T)/450),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;vbSet(a.map((v,i)=>v+(t[i]-v)*e));if(k<1&&$('msvg')===s)requestAnimationFrame(st)})()}
 function mark(){const mb=$('mb');if(!mb)return;mb.querySelectorAll('.rg').forEach(e=>{const on=e.dataset.r===S.region;e.style.fill=on?R(e.dataset.r).fill:'';e.style.fillOpacity=on?.4:''});
